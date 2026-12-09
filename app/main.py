@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from src.modelos.estudiante import DatosEstudiante
-from src.modelos.predecir import predecir_nota
+from app.modelos.estudiante import DatosEstudiante
+from app.modelos.predecir import predecir_nota
 
 app=FastAPI(
     title="Smart Student Assistant",
