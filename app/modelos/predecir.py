@@ -4,7 +4,7 @@ import joblib
 import pandas as pd
 
 carpeta_proyecto=Path(__file__).resolve().parents[2]
-ruta_modelo=carpeta_proyecto/"src"/"modelos"/"artefactos"/"regresion_lineal.pkl"
+ruta_modelo=carpeta_proyecto/"app"/"modelos"/"artefactos"/"regresion_lineal.pkl"
 
 
 def predecir_nota(datos):
