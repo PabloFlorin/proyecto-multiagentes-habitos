@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.modelos.estudiante import DatosEstudiante
 from app.modelos.predecir import predecir_nota
+from app.agentes.coordinador import coordinar
 
 app=FastAPI(
     title="Smart Student Assistant",
@@ -24,3 +25,17 @@ def recibir_datos(datos: DatosEstudiante):
 def predecir_estudiante(datos: DatosEstudiante):
     nota=predecir_nota(datos.model_dump())
     return {"mensaje": "Prediccion realizada correctamente", "nota_estimada": nota}
+
+@app.post("/estudiantes/analizar")
+def analizar_estudiante(datos: DatosEstudiante):
+    resultados=coordinar(datos.model_dump())
+
+    return {
+        "mensaje": "Analisis del estudiante completado",
+        "resultados": {
+            "informacion": resultados["informacion"],
+            "correlaciones": resultados["correlaciones"].to_dict(),
+            "prediccion": resultados["prediccion"]
+        }
+    }
+
