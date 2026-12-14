@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 carpeta_proyecto=Path(__file__).resolve().parents[2]
-ruta_csv=carpeta_proyecto/"datos"/"CSV"/"tarjeta_datos_consolidada_H2.csv"
+ruta_csv=carpeta_proyecto/"app"/"datos"/"CSV"/"tarjeta_datos_consolidada_H2.csv"
 
 columnas_entrada=[
     "Age",

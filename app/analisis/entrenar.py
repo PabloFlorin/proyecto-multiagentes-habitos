@@ -8,7 +8,7 @@ from app.analisis.preparar_datos import preparar_datos
 
 
 carpeta_proyecto=Path(__file__).resolve().parents[2]
-ruta_modelo=carpeta_proyecto/"src"/"modelos"/"artefactos"/"regresion_lineal.pkl"
+ruta_modelo=carpeta_proyecto/"app"/"modelos"/"artefactos"/"regresion_lineal.pkl"
 
 def entrenar_modelo():
     X_entrenamiento,y_entrenamiento,X_prueba,y_prueba=preparar_datos()

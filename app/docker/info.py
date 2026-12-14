@@ -1,8 +1,10 @@
 from app.docker.consultar import consultar_informacion
 from app.docker.datos import guardar_informacion
+from app.docker.tabla import crear_tabla
 
 
 def obtener_informacion(tema=None):
+    crear_tabla()
     informacion=consultar_informacion()
     if not informacion:
         print("No hay informacion guardada. Realizando scraping...")

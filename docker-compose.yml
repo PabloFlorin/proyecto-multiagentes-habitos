@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    ports:
+      - "8000:80"
+    env_file: .env
+    environment:
+      DB_HOST: db      # dentro de docker la BD se llama "db"
+      DB_PORT: 5432
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

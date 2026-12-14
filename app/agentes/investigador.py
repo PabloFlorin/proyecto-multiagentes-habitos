@@ -1,13 +1,43 @@
+import json
+from pathlib import Path
 from app.docker.info import obtener_informacion
 
-def investigar(tema):
-    informacion=obtener_informacion(tema)
-    if not informacion:
-        print("No se ha encontrado informacion sobre el tema.")
-        return []
-    print("Informacion encontrada:")
-    for resultado in informacion:
-        print("Tema:", resultado["tema"])
-        print("Fuente:", resultado["fuente"])
-        print("Informacion:", resultado["informacion"])
-    return informacion
+ruta_cache=Path(__file__).resolve().parents[1]/"datos"/"referencias_cache.json"
+
+
+class Investigador:
+    # Busca referencias externas (scraping guardado en Postgres).
+    # Si la base de datos falla, usa el JSON local de respaldo.
+
+    def ejecutar(self):
+        origen="base de datos"
+        referencias=[]
+        try:
+            resultados=obtener_informacion()
+            for r in resultados:
+                referencias.append({
+                    "tema": r["tema"],
+                    "fuente": r["fuente"],
+                    "resumen": r["informacion"][:400]
+                })
+        except Exception as error:
+            print("No se ha podido usar la base de datos:", error)
+
+        if referencias:
+            self.guardar_cache(referencias)
+        else:
+            origen="cache local"
+            referencias=self.leer_cache()
+
+        return {"origen": origen, "referencias": referencias}
+
+    def guardar_cache(self, referencias):
+        ruta_cache.parent.mkdir(parents=True, exist_ok=True)
+        with open(ruta_cache, "w", encoding="utf-8") as archivo:
+            json.dump(referencias, archivo, ensure_ascii=False, indent=2)
+
+    def leer_cache(self):
+        if not ruta_cache.exists():
+            return []
+        with open(ruta_cache, encoding="utf-8") as archivo:
+            return json.load(archivo)
