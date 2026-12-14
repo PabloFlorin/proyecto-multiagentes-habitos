@@ -15,13 +15,11 @@ columnas_entrada=[
     "Late_Night_Int",
     "Social_Comparison_Ord"
 ]
-
 columna_objetivo="Target_GPA"
 
 def preparar_datos():
     datos=pd.read_csv(ruta_csv)
     total_estudiantes=len(datos)
-
     datos=datos.dropna(subset=[columna_objetivo])
 
     entrenamiento=datos[datos["Split"]=="Train"]

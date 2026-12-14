@@ -1,32 +1,25 @@
-
 import json
 from openai import OpenAI
 
-# Conexion con Ollama local
 cliente = OpenAI(
-    base_url="http://host.docker.internal:11434/v1/",
+    base_url="http://localhost:11434/v1/",
     api_key="ollama"
 )
 
 prompt = """
 Analiza el texto del usuario y responde SOLO con un JSON valido.
-
 Primero comprueba si el texto tiene relacion con alguno de estos temas:
 - Habitos de sueno.
 - Uso del movil y redes sociales.
 - Estudios y rendimiento academico.
 - Bienestar digital y comparacion social en redes.
-
-Si no tiene relacion, devuelve:
-{
+Si no tiene relacion, devuelve:{
   "relevante": false,
   "motivo": "frase corta con la razon real",
   "datos": {},
   "valores_interpretados": []
 }
-
-Si tiene relacion, devuelve:
-{
+Si tiene relacion, devuelve:{
   "relevante": true,
   "motivo": "",
   "datos": {
@@ -46,7 +39,6 @@ Si tiene relacion, devuelve:
 }
 
 REGLAS DE EXTRACCION:
-
 - No inventes datos que el usuario no haya mencionado ni que no puedan deducirse razonablemente.
 - edad: edad en anos.
 - nivel_estudios: 1 bachillerato/FP, 2 grado, 3 master o doctorado.
@@ -80,8 +72,6 @@ IMPORTANTE:
 TEXTO DEL USUARIO:
 """
 
-
-# Rango permitido de cada campo: si el LLM da un valor fuera, se descarta
 rangos = {
     "edad": (14, 70),
     "nivel_estudios": (1, 3),
@@ -92,9 +82,7 @@ rangos = {
     "comparacion_social": (0, 4)
 }
 
-
 campos_enteros = ["edad", "nivel_estudios", "calidad_sueno", "comparacion_social"]
-
 campos = [
     "edad", "nivel_estudios", "horas_uso_diario", "horas_extra_fin_semana",
     "horas_sueno", "calidad_sueno", "uso_nocturno", "comparacion_social",
@@ -103,27 +91,22 @@ campos = [
 
 
 def limpiar_datos(datos_llm):
-    datos = {}
+    datos={}
     for campo in campos:
-        datos[campo] = datos_llm.get(campo)
-
-    # Numeros: se pasan a numero y se comprueba el rango
+        datos[campo]=datos_llm.get(campo)
     for campo, (minimo, maximo) in rangos.items():
         try:
-            valor = float(datos[campo])
+            valor=float(datos[campo])
         except (TypeError, ValueError):
-            datos[campo] = None
+            datos[campo]=None
             continue
-
-        if minimo <= valor <= maximo:
-            datos[campo] = int(valor) if campo in campos_enteros else valor
+        if minimo<=valor<=maximo:
+            datos[campo]=int(valor) if campo in campos_enteros else valor
         else:
-            datos[campo] = None
+            datos[campo]=None
 
-    # uso_nocturno solo vale si es true o false
     if not isinstance(datos["uso_nocturno"], bool):
-        datos["uso_nocturno"] = None
-
+        datos["uso_nocturno"]=None
     return datos
 
 
@@ -137,22 +120,18 @@ def extraer_datos(texto):
         temperature=0
     )
 
-    extraido = json.loads(respuesta.choices[0].message.content)
-
+    extraido=json.loads(respuesta.choices[0].message.content)
     if not extraido.get("relevante", False):
         return {
             "relevante": False,
             "motivo": extraido.get("motivo", "El texto no esta relacionado con el proyecto.")
         }
 
-    datos = limpiar_datos(extraido.get("datos", {}))
-
-    # Solo se dejan nombres de campos que de verdad tienen valor
-    interpretados = [
+    datos=limpiar_datos(extraido.get("datos", {}))
+    interpretados=[
         campo for campo in extraido.get("valores_interpretados", [])
         if datos.get(campo) is not None
     ]
-
     return {
         "relevante": True,
         "datos": datos,

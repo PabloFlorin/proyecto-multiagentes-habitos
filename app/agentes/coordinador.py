@@ -1,4 +1,3 @@
-
 from app.agentes.investigador import Investigador
 from app.agentes.predictor import Predictor
 from app.agentes.asesor import Asesor
@@ -10,19 +9,15 @@ def coma(numero):
 def convertir_a_10(numero):
     return round(numero * 2.5, 2)
 
-
 class Coordinador:
-
     def __init__(self):
         self.investigador=Investigador()
         self.predictor=Predictor()
         self.asesor=Asesor()
-
     def analizar(self, datos):
         # Enrutamiento hibrido
         extremos=self.buscar_extremos(datos)
         factores=self.buscar_factores(datos)
-
         if extremos:
             ruta="rapida"
             motivo="Valor extremo: "+", ".join(extremos)+". Se aplica la regla crítica sin consultar fuentes."

@@ -8,14 +8,11 @@ ruta_cache=Path(__file__).resolve().parents[1]/"datos"/"referencias_cache.json"
 
 
 class Investigador:
-    # Busca referencias externas (scraping guardado en Postgres).
-    # Si la base de datos falla, usa el JSON local de respaldo.
 
     def ejecutar(self):
         origen="base de datos"
         referencias=[]
         try:
-            # Se ocultan los print de la base de datos y el scraping para que el terminal solo muestre el mensaje
             with redirect_stdout(io.StringIO()):
                 resultados=obtener_informacion()
             for r in resultados:
@@ -36,7 +33,6 @@ class Investigador:
         return {"origen": origen, "referencias": referencias}
 
     def recortar(self, texto):
-        # En el texto de sueño se empieza por la parte de adolescentes y adultos
         inicio = texto.find("Adolescentes")
         if inicio == -1:
             inicio = 0
