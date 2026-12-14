@@ -18,9 +18,7 @@ class Coordinador:
         self.predictor=Predictor()
         self.asesor=Asesor()
 
-    def analizar(self, estudiante):
-        datos=estudiante.model_dump()
-
+    def analizar(self, datos):
         # Enrutamiento hibrido
         extremos=self.buscar_extremos(datos)
         factores=self.buscar_factores(datos)

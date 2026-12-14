@@ -1,7 +1,6 @@
 
 import json
 from openai import OpenAI
-from app.modelos.estudiante import DatosExtraidos
 
 # Conexion con Ollama local
 cliente = OpenAI(
@@ -94,11 +93,37 @@ rangos = {
 }
 
 
-def limpiar_datos(datos):
+campos_enteros = ["edad", "nivel_estudios", "calidad_sueno", "comparacion_social"]
+
+campos = [
+    "edad", "nivel_estudios", "horas_uso_diario", "horas_extra_fin_semana",
+    "horas_sueno", "calidad_sueno", "uso_nocturno", "comparacion_social",
+    "genero", "plataforma_principal", "tipo_dispositivo"
+]
+
+
+def limpiar_datos(datos_llm):
+    datos = {}
+    for campo in campos:
+        datos[campo] = datos_llm.get(campo)
+
+    # Numeros: se pasan a numero y se comprueba el rango
     for campo, (minimo, maximo) in rangos.items():
-        valor = datos.get(campo)
-        if valor is not None and not (minimo <= valor <= maximo):
+        try:
+            valor = float(datos[campo])
+        except (TypeError, ValueError):
             datos[campo] = None
+            continue
+
+        if minimo <= valor <= maximo:
+            datos[campo] = int(valor) if campo in campos_enteros else valor
+        else:
+            datos[campo] = None
+
+    # uso_nocturno solo vale si es true o false
+    if not isinstance(datos["uso_nocturno"], bool):
+        datos["uso_nocturno"] = None
+
     return datos
 
 
@@ -120,13 +145,12 @@ def extraer_datos(texto):
             "motivo": extraido.get("motivo", "El texto no esta relacionado con el proyecto.")
         }
 
-    datos = DatosExtraidos(**limpiar_datos(extraido.get("datos", {})))
+    datos = limpiar_datos(extraido.get("datos", {}))
 
     # Solo se dejan nombres de campos que de verdad tienen valor
-    datos_dict = datos.model_dump()
     interpretados = [
         campo for campo in extraido.get("valores_interpretados", [])
-        if datos_dict.get(campo) is not None
+        if datos.get(campo) is not None
     ]
 
     return {

@@ -1,4 +1,6 @@
+import io
 import json
+from contextlib import redirect_stdout
 from pathlib import Path
 from app.docker.info import obtener_informacion
 
@@ -13,7 +15,9 @@ class Investigador:
         origen="base de datos"
         referencias=[]
         try:
-            resultados=obtener_informacion()
+            # Se ocultan los print de la base de datos y el scraping para que el terminal solo muestre el mensaje
+            with redirect_stdout(io.StringIO()):
+                resultados=obtener_informacion()
             for r in resultados:
                 referencias.append({
                     "tema": r["tema"],
