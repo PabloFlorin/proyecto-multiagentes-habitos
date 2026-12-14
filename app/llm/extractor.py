@@ -21,7 +21,7 @@ Primero comprueba si el texto tiene relacion con alguno de estos temas:
 Si no tiene relacion, devuelve:
 {
   "relevante": false,
-  "motivo": "Explica brevemente por que no es relevante",
+  "motivo": "frase corta con la razon real",
   "datos": {},
   "valores_interpretados": []
 }
@@ -55,7 +55,7 @@ REGLAS DE EXTRACCION:
 - horas_extra_fin_semana: horas adicionales durante el fin de semana.
 - horas_sueno: horas que duerme al dia.
 - calidad_sueno: valor de 1 a 5. Puedes interpretar expresiones como
-  "duermo muy bien" (5), "duermo bien" (4), "duermo regular" (3),
+  "duermo muy bien" (5), "duermo bien" o "duermo bastante bien" (4), "duermo regular" (3),
   "duermo mal" (2), "duermo muy mal" (1).
 - uso_nocturno: true si usa el movil en la cama o antes de dormir;
   false si afirma que no lo utiliza en esos momentos.
@@ -73,10 +73,33 @@ IMPORTANTE:
 - No confundas calidad del sueno con horas de sueno.
 - No deduzcas horas de uso a partir de expresiones como "uso mucho el movil".
 - No inventes valores para completar el JSON.
+- Si no se menciona la edad, edad es null (nunca pongas 1 ni 0).
+- valores_interpretados solo contiene NOMBRES de campos (por ejemplo \"calidad_sueno\"),
+  nunca frases del usuario, y solo de campos que tengan un valor.
 - Un saludo o una frase sin relacion con estos temas no es relevante.
 
 TEXTO DEL USUARIO:
 """
+
+
+# Rango permitido de cada campo: si el LLM da un valor fuera, se descarta
+rangos = {
+    "edad": (14, 70),
+    "nivel_estudios": (1, 3),
+    "horas_uso_diario": (0, 24),
+    "horas_extra_fin_semana": (0, 24),
+    "horas_sueno": (0, 24),
+    "calidad_sueno": (1, 5),
+    "comparacion_social": (0, 4)
+}
+
+
+def limpiar_datos(datos):
+    for campo, (minimo, maximo) in rangos.items():
+        valor = datos.get(campo)
+        if valor is not None and not (minimo <= valor <= maximo):
+            datos[campo] = None
+    return datos
 
 
 def extraer_datos(texto):
@@ -97,10 +120,17 @@ def extraer_datos(texto):
             "motivo": extraido.get("motivo", "El texto no esta relacionado con el proyecto.")
         }
 
-    datos = DatosExtraidos(**extraido.get("datos", {}))
+    datos = DatosExtraidos(**limpiar_datos(extraido.get("datos", {})))
+
+    # Solo se dejan nombres de campos que de verdad tienen valor
+    datos_dict = datos.model_dump()
+    interpretados = [
+        campo for campo in extraido.get("valores_interpretados", [])
+        if datos_dict.get(campo) is not None
+    ]
 
     return {
         "relevante": True,
         "datos": datos,
-        "valores_interpretados": extraido.get("valores_interpretados", [])
+        "valores_interpretados": interpretados
     }

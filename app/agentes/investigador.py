@@ -18,7 +18,7 @@ class Investigador:
                 referencias.append({
                     "tema": r["tema"],
                     "fuente": r["fuente"],
-                    "resumen": r["informacion"][:400]
+                    "resumen": self.recortar(r["informacion"])
                 })
         except Exception as error:
             print("No se ha podido usar la base de datos:", error)
@@ -30,6 +30,13 @@ class Investigador:
             referencias=self.leer_cache()
 
         return {"origen": origen, "referencias": referencias}
+
+    def recortar(self, texto):
+        # En el texto de sueño se empieza por la parte de adolescentes y adultos
+        inicio = texto.find("Adolescentes")
+        if inicio == -1:
+            inicio = 0
+        return texto[inicio:inicio + 400]
 
     def guardar_cache(self, referencias):
         ruta_cache.parent.mkdir(parents=True, exist_ok=True)

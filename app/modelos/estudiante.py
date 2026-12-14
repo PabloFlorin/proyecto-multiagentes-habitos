@@ -40,7 +40,6 @@ class DatosEstudiante(BaseModel):
 
 class TextoEstudiante(BaseModel):
     texto: str = Field(min_length=10, max_length=1000)
-    conversation_id: str | None = None
 
 
 class DatosExtraidos(BaseModel):

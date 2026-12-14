@@ -1,6 +1,3 @@
-
-import uuid
-
 from fastapi import FastAPI, HTTPException
 from app.modelos.estudiante import DatosEstudiante, TextoEstudiante
 from app.agentes.coordinador import Coordinador
@@ -14,105 +11,75 @@ app = FastAPI(
 )
 
 coordinador = Coordinador()
-conversaciones = {}
+
+# Campos necesarios para el predictor y como se llaman en el mensaje
+campos_obligatorios = {
+    "edad": "la edad",
+    "nivel_estudios": "el nivel de estudios",
+    "horas_uso_diario": "las horas de uso diario del movil",
+    "horas_extra_fin_semana": "las horas extra del fin de semana",
+    "horas_sueno": "las horas de sueno",
+    "calidad_sueno": "la calidad del sueno",
+    "uso_nocturno": "si usas el movil antes de dormir",
+    "comparacion_social": "cuanto te comparas en redes"
+}
+
+
+def mostrar(mensaje):
+    # En el terminal solo sale lo mismo que contesta el sistema
+    print("\n" + mensaje)
 
 
 @app.post("/estudiantes/analizar-texto")
 def analizar_texto(entrada: TextoEstudiante):
     try:
-        # Recuperar o crear una conversacion
-        if entrada.conversation_id is None:
-            conversation_id = str(uuid.uuid4())
-            datos_guardados = {}
-        else:
-            conversation_id = entrada.conversation_id
-            datos_guardados = conversaciones.get(conversation_id, {})
-
-        # Extraer los datos del mensaje
         extraccion = extraer_datos(entrada.texto)
 
         if not extraccion["relevante"]:
-            print("Texto no relevante.")
-            print("Mensaje:", extraccion["motivo"])
+            mensaje = "El texto no esta relacionado con los habitos digitales, el sueno o los estudios. Cuentame algo sobre esos temas."
+            mostrar(mensaje)
+            return {"estado": "no_relevante", "mensaje": mensaje}
 
-            return {
-                "estado": "no_relevante",
-                "mensaje": "El texto no esta relacionado con los habitos digitales, el sueno o los estudios. Cuentame algo sobre esos temas."
-            }
-
-        # Incorporar los datos nuevos a los anteriores
-        datos_nuevos = extraccion["datos"].model_dump()
-
-        for campo, valor in datos_nuevos.items():
-            if valor is not None:
-                datos_guardados[campo] = valor
-
-        # Campos necesarios para el predictor
-        campos_obligatorios = [
-            "edad",
-            "nivel_estudios",
-            "horas_uso_diario",
-            "horas_extra_fin_semana",
-            "horas_sueno",
-            "calidad_sueno",
-            "uso_nocturno",
-            "comparacion_social"
-        ]
+        datos = extraccion["datos"].model_dump()
 
         campos_pendientes = [
             campo for campo in campos_obligatorios
-            if datos_guardados.get(campo) is None
+            if datos.get(campo) is None
         ]
 
-        # Guardar los datos mientras falten campos
         if campos_pendientes:
-            conversaciones[conversation_id] = datos_guardados
-
-            respuesta = {
+            faltan = ", ".join(campos_obligatorios[campo] for campo in campos_pendientes)
+            mensaje = "Faltan datos: " + faltan + ". Escribe otra vez tu situacion incluyendo esa informacion."
+            mostrar(mensaje)
+            return {
                 "estado": "faltan_datos",
-                "conversation_id": conversation_id,
-                "datos_extraidos": datos_guardados,
+                "datos_extraidos": datos,
                 "valores_interpretados": extraccion["valores_interpretados"],
                 "campos_pendientes": campos_pendientes,
-                "mensaje": "Necesito algunos datos mas para completar el analisis."
+                "mensaje": mensaje
             }
 
-            print("\nRESPUESTA DEL SISTEMA:")
-            print(respuesta)
-
-            return respuesta
-
-        # Crear el estudiante cuando todos los datos estan completos
-        estudiante = DatosEstudiante(**datos_guardados)
-
+        estudiante = DatosEstudiante(**datos)
         resultado = coordinador.analizar(estudiante)
 
-        respuesta = {
+        mostrar(resultado["mensaje"])
+        return {
             "estado": "completado",
-            "conversation_id": conversation_id,
             "datos_extraidos": estudiante.model_dump(),
             "valores_interpretados": extraccion["valores_interpretados"],
+            "mensaje": resultado["mensaje"],
             "resultado": resultado
         }
 
-        # Mostrar el resultado en el terminal
-        print("\nANALISIS COMPLETADO")
-        print("Datos del estudiante:", estudiante.model_dump())
-        print("Resultado:", resultado)
-
-        conversaciones.pop(conversation_id, None)
-
-        return respuesta
-
     except ValueError as error:
-        print("\nERROR DE VALIDACION:", error)
+        mostrar("Los datos extraidos no son validos: " + str(error))
         raise HTTPException(
             status_code=422,
             detail=f"Los datos extraidos no son validos: {error}"
         )
 
     except Exception as error:
-        print("\nERROR:", error)
+        mostrar("No se pudo usar el LLM: " + str(error))
         raise HTTPException(
             status_code=503,
             detail=f"No se pudo usar el LLM: {error}"
