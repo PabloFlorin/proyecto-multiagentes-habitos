@@ -1,13 +1,11 @@
 from app.docker.conexion import obtener_conexion
 from app.scraping.fuentes import consultar_fuentes
 
-
 def guardar_informacion():
     resultados=consultar_fuentes()
     if not resultados:
         print("No se ha obtenido informacion.")
         return
-
     conexion=obtener_conexion()
     cursor=conexion.cursor()
     guardados=0
@@ -17,7 +15,6 @@ def guardar_informacion():
             informacion=resultado["informacion"].strip()
             if not informacion:
                 continue
-
             cursor.execute("""
                 INSERT INTO informacion_fuentes (tema, fuente, informacion)
                 VALUES (%s, %s, %s)

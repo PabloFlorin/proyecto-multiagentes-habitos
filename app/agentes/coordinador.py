@@ -15,7 +15,6 @@ class Coordinador:
         self.predictor=Predictor()
         self.asesor=Asesor()
     def analizar(self, datos):
-        # Enrutamiento hibrido
         extremos=self.buscar_extremos(datos)
         factores=self.buscar_factores(datos)
         if extremos:
@@ -90,6 +89,10 @@ class Coordinador:
         if datos["calidad_sueno"]<=2:
             factores.append("calidad de sueño baja")
         return factores
+
+
+
+    
 
     def crear_mensaje(self, ruta, extremos, nota, consejos, num_referencias):
         texto=""

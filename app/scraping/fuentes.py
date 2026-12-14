@@ -12,10 +12,10 @@ def consultar_pagina(url):
     return soup
 
 
-def extraer_apartado(sopa, nombre):
-    contenido=sopa.find(id="topic-summary")
+def extraer_apartado(soup, nombre):
+    contenido=soup.find(id="topic-summary")
     if contenido is None:
-        contenido=sopa
+        contenido=soup
     for encabezado in contenido.find_all(["h2", "h3", "h4"]):
         if encabezado.get_text(" ", strip=True)==nombre:
             textos=[]
@@ -32,13 +32,13 @@ def extraer_apartado(sopa, nombre):
 
 
 def extraer_sueno():
-    sopa=consultar_pagina(url_sueno)
-    if sopa is None:
+    soup=consultar_pagina(url_sueno)
+    if soup is None:
         return []
     apartados=["¿Cuánto sueño necesito?", "¿Cuáles son los efectos a la salud de no dormir lo suficiente?", "¿Cómo puedo dormir mejor?"]
     resultados=[]
     for nombre in apartados:
-        informacion=extraer_apartado(sopa, nombre)
+        informacion=extraer_apartado(soup, nombre)
         resultados.append({"tema": nombre, "fuente": url_sueno, "informacion": informacion})
         print("\n"+nombre)
         print(informacion if informacion else "No se ha encontrado informacion.")
@@ -46,12 +46,12 @@ def extraer_sueno():
 
 
 def extraer_redes():
-    sopa=consultar_pagina(url_redes)
-    if sopa is None:
+    soup=consultar_pagina(url_redes)
+    if soup is None:
         return None
-    contenido=sopa.find("main")
+    contenido=soup.find("main")
     if contenido is None:
-        contenido=sopa
+        contenido=soup
     textos=[]
     for elemento in contenido.find_all(["p", "li"]):
         if elemento.name=="li" and elemento.find("p"):
